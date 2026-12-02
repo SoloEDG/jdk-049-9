@@ -1,13 +1,22 @@
-import { AudioLines, BookOpen, CircleCheck, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { AudioLines, BookOpen, CircleCheck, ChevronRight, Layers } from "lucide-react";
 import { FilterControls } from "@/features/filter";
 import { RailControl } from "@/features/mechanism";
 import { LayerControls } from "@/features/patterns";
 import { Readout } from "@/features/clues";
 import { Archive, RoomMap, rooms } from "@/features/progress";
+import { CuttingWorkbench } from "@/features/cutting";
 import { useGame } from "./useGame";
 import { Stage } from "./Stage";
 
 export function App() {
+  const [bench, setBench] = useState<"moire" | "cutting">("moire");
+  if (bench === "cutting")
+    return <CuttingWorkbench onExit={() => setBench("moire")} />;
+  return <MoireApp onEnterCutting={() => setBench("cutting")} />;
+}
+
+function MoireApp({ onEnterCutting }: { onEnterCutting: () => void }) {
   const s = useGame();
   const next = rooms[rooms.findIndex((room) => room.id === s.room.id) + 1];
   return (
@@ -22,10 +31,15 @@ export function App() {
             <p>FRINGE ARCHIVE</p>
           </div>
         </div>
-        <span className="save-state">
-          <CircleCheck size={15} />{" "}
-          {s.saved ? "本地进度已保存" : "本地进度保存失败"}
-        </span>
+        <div className="topbar-right">
+          <button className="back-button" onClick={onEnterCutting}>
+            <Layers size={15} /> 分层裁切台
+          </button>
+          <span className="save-state">
+            <CircleCheck size={15} />{" "}
+            {s.saved ? "本地进度已保存" : "本地进度保存失败"}
+          </span>
+        </div>
       </header>
       <main className="layout">
         <aside className="left-rail">
